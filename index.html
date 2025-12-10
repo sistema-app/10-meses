@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Felices 10 Meses Julieta y Noah!</title>
+    
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;700&display=swap');
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, #fdfbfb 0%, #ebedee 100%);
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        #root {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        #canvas-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .ui-layer {
+            position: absolute;
+            z-index: 2;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            pointer-events: none;
+            padding-bottom: 10vh;
+        }
+
+        .card-text {
+            background: rgba(255, 255, 255, 0.85);
+            padding: 2rem;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            backdrop-filter: blur(5px);
+            margin: 20px;
+            border: 2px solid #fff;
+            animation: floatText 3s ease-in-out infinite;
+        }
+
+        h1 {
+            color: #ff8fa3;
+            margin: 0;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 0px #fff;
+        }
+
+        p {
+            color: #8ac6d1;
+            font-size: 1.5rem;
+            margin: 10px 0 0 0;
+            font-weight: bold;
+        }
+
+        @keyframes floatText {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 1.8rem; }
+            p { font-size: 1.2rem; }
+            .card-text { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useEffect, useRef } = React;
+
+        const BabyLoveScene = () => {
+            const mountRef = useRef(null);
+
+            useEffect(() => {
+                // --- CONFIGURACIÓN BÁSICA DE THREE.JS ---
+                const scene = new THREE.Scene();
+                scene.background = new THREE.Color(0xfff0f5);
+                scene.fog = new THREE.Fog(0xfff0f5, 10, 50);
+
+                const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+                camera.position.z = 15;
+
+                const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                renderer.setPixelRatio(window.devicePixelRatio);
+                mountRef.current.appendChild(renderer.domElement);
+
+                // --- ILUMINACIÓN ---
+                const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+                scene.add(ambientLight);
+
+                const spotLight = new THREE.SpotLight(0xffffff, 0.8);
+                spotLight.position.set(10, 20, 20);
+                spotLight.castShadow = true;
+                scene.add(spotLight);
+
+                const pointLight = new THREE.PointLight(0xffcad4, 1, 50);
+                pointLight.position.set(-5, 5, 5);
+                scene.add(pointLight);
+
+                // --- 1. CREACIÓN DEL CORAZÓN 3D ---
+                const heartShape = new THREE.Shape();
+                const x = 0, y = 0;
+                // Dibujamos el corazón (la punta está en 0,0)
+                heartShape.moveTo(x + 2.5, y + 2.5);
+                heartShape.bezierCurveTo(x + 2.5, y + 2.5, x + 2.0, y, x, y);
+                heartShape.bezierCurveTo(x - 3.0, y, x - 3.0, y + 3.5, x - 3.0, y + 3.5);
+                heartShape.bezierCurveTo(x - 3.0, y + 5.5, x - 1.5, y + 7.7, x + 2.5, y + 9.5);
+                heartShape.bezierCurveTo(x + 6.5, y + 7.7, x + 8.0, y + 5.5, x + 8.0, y + 3.5);
+                heartShape.bezierCurveTo(x + 8.0, y + 3.5, x + 8.0, y, x + 5.0, y);
+                heartShape.bezierCurveTo(x + 3.5, y, x + 2.5, y + 2.5, x + 2.5, y + 2.5);
+
+                const extrudeSettings = {
+                    depth: 1.5,
+                    bevelEnabled: true,
+                    bevelSegments: 5,
+                    steps: 2,
+                    bevelSize: 0.3,
+                    bevelThickness: 0.3
+                };
+
+                const heartGeometry = new THREE.ExtrudeGeometry(heartShape, extrudeSettings);
+                heartGeometry.center(); // Centra la geometría en su propio eje
+
+                const heartMaterial = new THREE.MeshPhysicalMaterial({ 
+                    color: 0xff6b81, 
+                    metalness: 0.1, 
+                    roughness: 0.2,
+                    clearcoat: 1.0,
+                    clearcoatRoughness: 0.1
+                });
+
+                const heartMesh = new THREE.Mesh(heartGeometry, heartMaterial);
+                
+                // CORRECCIÓN: Eliminamos la rotación en Z y X que lo invertía.
+                // Simplemente añadimos una pequeña rotación inicial para que se vea bien.
+                heartMesh.rotation.set(Math.PI, 0, 0); 
+                // Math.PI en X invierte el eje Y visualmente para extrusiones estándar, 
+                // asegurando que la punta quede abajo si la geometría se generó invertida, 
+                // o viceversa. En este caso ajustamos para que quede "de pie".
+                
+                scene.add(heartMesh);
+
+
+                // --- 2. OBJETOS FLOTANTES (JUGUETES/FIGURAS) ---
+                const toys = [];
+                const geometryTypes = [
+                    new THREE.BoxGeometry(1, 1, 1),
+                    new THREE.SphereGeometry(0.7, 32, 32),
+                    new THREE.TorusGeometry(0.6, 0.2, 16, 50),
+                    new THREE.IcosahedronGeometry(0.8, 0)
+                ];
+
+                const pastelColors = [
+                    0xbde0fe, 0xffd6ff, 0xcaffbf, 0xfdffb6, 0xa0c4ff
+                ];
+
+                for (let i = 0; i < 40; i++) {
+                    const geom = geometryTypes[Math.floor(Math.random() * geometryTypes.length)];
+                    const color = pastelColors[Math.floor(Math.random() * pastelColors.length)];
+                    
+                    const mat = new THREE.MeshStandardMaterial({ 
+                        color: color, 
+                        roughness: 0.4,
+                        metalness: 0.1
+                    });
+
+                    const mesh = new THREE.Mesh(geom, mat);
+
+                    mesh.position.x = (Math.random() - 0.5) * 25;
+                    mesh.position.y = (Math.random() - 0.5) * 25;
+                    mesh.position.z = (Math.random() - 0.5) * 15 - 5;
+
+                    mesh.userData = {
+                        rotationSpeed: {
+                            x: Math.random() * 0.02,
+                            y: Math.random() * 0.02
+                        },
+                        floatSpeed: Math.random() * 0.01 + 0.005,
+                        initialY: mesh.position.y,
+                        offset: Math.random() * Math.PI * 2
+                    };
+
+                    scene.add(mesh);
+                    toys.push(mesh);
+                }
+
+                // --- LOOP DE ANIMACIÓN ---
+                let time = 0;
+                const animate = () => {
+                    requestAnimationFrame(animate);
+                    time += 0.01;
+
+                    // Animar Corazón
+                    // Solo rotamos en Y (girar sobre sí mismo) y mantenemos la orientación vertical
+                    heartMesh.rotation.y = Math.sin(time * 0.5) * 0.3; 
+                    
+                    // Efecto latido
+                    const scale = 1 + Math.sin(time * 2) * 0.05;
+                    heartMesh.scale.set(scale, scale, scale);
+
+                    // Animar Juguetes
+                    toys.forEach(toy => {
+                        toy.rotation.x += toy.userData.rotationSpeed.x;
+                        toy.rotation.y += toy.userData.rotationSpeed.y;
+                        toy.position.y = toy.userData.initialY + Math.sin(time + toy.userData.offset) * 1.5;
+                    });
+
+                    renderer.render(scene, camera);
+                };
+
+                animate();
+
+                // --- MANEJO DE RESIZE ---
+                const handleResize = () => {
+                    const width = window.innerWidth;
+                    const height = window.innerHeight;
+                    renderer.setSize(width, height);
+                    camera.aspect = width / height;
+                    camera.updateProjectionMatrix();
+                };
+
+                window.addEventListener('resize', handleResize);
+
+                return () => {
+                    window.removeEventListener('resize', handleResize);
+                    if (mountRef.current) {
+                        mountRef.current.removeChild(renderer.domElement);
+                    }
+                    heartGeometry.dispose();
+                    heartMaterial.dispose();
+                    renderer.dispose();
+                };
+            }, []);
+
+            return (
+                <div>
+                    <div id="canvas-container" ref={mountRef}></div>
+                    <div className="ui-layer">
+                        <div className="card-text">
+                            <h1>¡Felices 10 meses!</h1>
+                            <p>Julieta y Noah, los amamos ❤️</p>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<BabyLoveScene />);
+    </script>
+</body>
+</html>
